@@ -19,7 +19,7 @@ export const CONST = {
   WS_READY_STATE_CLOSING: 2,
   CIPHER_SUITES:
     "TLS_AES_256_GCM_SHA384TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256:TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
-  FINAL_MASK: JSON.stringify({
+  FM: JSON.stringify({
     tcp: [
       {
         type: "fragment",
@@ -387,7 +387,7 @@ export function createVlessLink({
   if (alpn) params.set("alpn", alpn);
   if (enhanced) {
     if (security === "tls") params.set("cs", CONST.CIPHER_SUITES);
-    params.set("fm", CONST.FINAL_MASK);
+    params.set("fm", CONST.FM);
   }
   for (const [k, v] of Object.entries(extra)) params.set(k, v);
   return `${CONST.VLESS_PROTOCOL}://${userID}@${address}:${port}?${params.toString()}#${encodeURIComponent(name)}`;

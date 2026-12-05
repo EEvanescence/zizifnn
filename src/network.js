@@ -1,5 +1,13 @@
-import { connect } from "cloudflare:sockets";
 import { CONST, safeFetch } from "./core.js";
+
+let socketsPromise = null;
+
+function loadConnect() {
+  if (!socketsPromise) {
+    socketsPromise = import("cloudflare:sockets").then((m) => m.connect);
+  }
+  return socketsPromise;
+}
 
 const IPV4_REGEX = /^\d{1,3}(\.\d{1,3}){3}$/;
 
@@ -369,6 +377,7 @@ async function HandleTCPOutBound(
 ) {
   async function connectAndWrite(address, port) {
     const formattedHost = formatConnectHost(address);
+    const connect = await loadConnect();
     const tcpSocket = connect({
       hostname: formattedHost,
       port: Number(port),
