@@ -133,7 +133,6 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
   const isPagesDeployment = hostName.endsWith(".pages.dev");
 
   const proxies = [];
-  const names = [];
 
   const addPair = (label, server, includeTcp = true) => {
     proxies.push(
@@ -146,7 +145,6 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
         tls: true,
       }),
     );
-    names.push(`${label}-TLS`);
     if (includeTcp && !isPagesDeployment) {
       proxies.push(
         clashProxyBlock({
@@ -158,7 +156,6 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
           tls: false,
         }),
       );
-      names.push(`${label}-TCP`);
     }
   };
 
@@ -193,24 +190,21 @@ export async function handleClashConfig(request, userID, hostName, ctx) {
     console.error("Clash IP fetch failed", e);
   }
 
-  const groupList = names.map((n) => `      - ${n}`).join("\n");
-
   const yaml = `${GENERAL_TEMPLATE}proxies:
 ${proxies.join("\n")}
 proxy-groups:
   - name: ⚪ 0x00
     type: select
+    include-all: true
     proxies:
       - 🟢 AUTO
       - DIRECT
-${groupList}
   - name: 🟢 AUTO
     type: url-test
+    include-all: true
     url: https://www.gstatic.com/generate_204
     interval: 180
     tolerance: 50
-    proxies:
-${groupList}
 rules:
   - MATCH,⚪ 0x00
 ntp:
